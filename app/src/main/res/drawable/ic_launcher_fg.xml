@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 启动图标前景：雪花（冻结）+ 中心信号点（推送）。108dp 画布，图形落在 66dp 安全区内 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round"
+            android:pathData="M54,32 L54,76" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round"
+            android:pathData="M35,43 L73,65" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round"
+            android:pathData="M35,65 L73,43" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round"
+            android:pathData="M54,32 L49.5,37.5 M54,32 L58.5,37.5 M54,76 L49.5,70.5 M54,76 L58.5,70.5" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round"
+            android:pathData="M35,43 L42,44.6 M35,43 L36.6,36 M73,65 L66,63.4 M73,65 L71.4,72" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round"
+            android:pathData="M35,65 L42,63.4 M35,65 L36.6,72 M73,43 L66,44.6 M73,43 L71.4,36" />
+    </group>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,47.5A6.5,6.5 0,1 1,47.5,54 6.5,6.5 0,0 1,54,47.5Z" />
+</vector>
