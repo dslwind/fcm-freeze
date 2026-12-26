@@ -91,7 +91,7 @@ object Gcm {
     }
 
     fun dump(): Result<GcmState> {
-        val r = Shell.su("/system/bin/dumpsys activity service $SERVICE", 25_000)
+        val r = Shell.suToFile("/system/bin/dumpsys activity service $SERVICE", 25_000)
         if (!r.out.contains("Is client connected")) {
             val why = if (r.out.isBlank()) "dumpsys 无输出" else "GcmService 输出异常"
             return Result.failure(Exception("$why（GMS 未运行、被冻结或尚未启动？）"))

@@ -11,8 +11,8 @@ android {
         applicationId = "com.gao.fcmfreeze"
         minSdk = 29
         targetSdk = 34
-        versionCode = 14
-        versionName = "0.5.1"
+        versionCode = 15
+        versionName = "0.6.0"
     }
 
     buildTypes {

@@ -68,8 +68,9 @@ object Freezer {
         }
 
         FreezeMode.SUSPEND -> {
-            val out = Shell.su("/system/bin/dumpsys package $pkg | grep -m1 'suspended='", 12_000).out
-            out.contains("suspended=true")
+            val out = Shell.suToFile("/system/bin/dumpsys package $pkg", 12_000).out
+            val line = out.lineSequence().firstOrNull { it.contains("suspended=") } ?: return false
+            line.contains("suspended=true")
         }
     }
 

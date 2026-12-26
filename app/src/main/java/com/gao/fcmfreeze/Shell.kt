@@ -1,6 +1,8 @@
 package com.gao.fcmfreeze
 
+import android.content.Context
 import java.io.BufferedReader
+import java.io.File
 import java.io.InputStreamReader
 import java.util.concurrent.TimeUnit
 
@@ -39,6 +41,16 @@ object Shell {
     @Volatile
     private var suPath: String? = null
 
+    /** 输出重定向用的临时目录（App 私有 cache），在 Monitor.init 里设置。 */
+    @Volatile
+    private var tmpDir: File? = null
+
+    private const val MAX_OUT = 8 * 1024 * 1024
+
+    fun init(ctx: Context) {
+        tmpDir = ctx.cacheDir
+    }
+
     private fun q(s: String): String = "'" + s.replace("'", "'\\''") + "'"
 
     /** 找到可用的 su 并缓存。 */
@@ -73,6 +85,34 @@ object Shell {
     /** 以 root 执行。 */
     fun su(cmd: String, timeoutMs: Long = 25_000): Res = asUid(null, cmd, timeoutMs)
 
+    /**
+     * 以 root 执行，但把输出重定向到文件后再读取。
+     *
+     * 不能把 `dumpsys alarm` / `dumpsys activity service` 这类系统 dump 的输出接到管道上：
+     * 息屏后台时系统会把本进程整个冻结（cgroup freezer），管道没人读，
+     * system_server 会**持着服务锁**阻塞在 pipe_write 上（本 App 的超时线程也被一起冻结，救不了），
+     * 主线程拿不到锁 → Watchdog 杀掉 system_server → 手机重启。
+     * 写普通文件不会反压 system_server，即使本进程被冻结 dump 也能正常结束并释放锁。
+     */
+    fun suToFile(cmd: String, timeoutMs: Long = 25_000): Res {
+        val dir = tmpDir ?: File(System.getProperty("java.io.tmpdir") ?: "/data/local/tmp")
+        val out = File(dir, "su_${System.nanoTime()}.txt")
+        val bin = resolveSu() ?: "su"
+        val line = "$bin -c ${q(cmd)} > ${q(out.absolutePath)} 2>&1"
+        val r = raw(line, timeoutMs)
+        val text = try {
+            if (out.exists()) out.readText() else r.out
+        } catch (_: Exception) {
+            r.out
+        } finally {
+            try {
+                out.delete()
+            } catch (_: Exception) {
+            }
+        }
+        return Res(r.code, text)
+    }
+
     /** 以指定 uid 身份执行（`su <uid> -c`），用于"以 GMS 身份试连"这类探针。 */
     fun asUid(uid: Int?, cmd: String, timeoutMs: Long = 25_000): Res {
         val bin = resolveSu() ?: "su"
@@ -90,7 +130,7 @@ object Shell {
             return Res(-1, "启动失败：${e.message}")
         }
 
-        val sb = StringBuilder()
+        val sb = StringBuffer()
         val reader = Thread {
             try {
                 BufferedReader(InputStreamReader(p.inputStream, Charsets.UTF_8)).use { r ->
@@ -98,8 +138,8 @@ object Shell {
                     while (true) {
                         val n = r.read(buf)
                         if (n < 0) break
-                        sb.append(buf, 0, n)
-                        if (sb.length > 8 * 1024 * 1024) break
+                        // 超过上限只丢弃，不能 break/关流：否则子进程写满管道会永远阻塞
+                        if (sb.length < MAX_OUT) sb.append(buf, 0, n)
                     }
                 }
             } catch (_: Exception) {

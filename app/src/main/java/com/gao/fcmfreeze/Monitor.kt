@@ -75,6 +75,7 @@ object Monitor {
         if (hist != null) return
         synchronized(this) {
             if (hist != null) return
+            Shell.init(ctx)
             hist = History(ctx.filesDir)
             loadLogTail(ctx)
             loadStatus(ctx)

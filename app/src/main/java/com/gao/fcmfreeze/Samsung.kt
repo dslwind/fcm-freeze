@@ -74,7 +74,7 @@ object Samsung {
     }
 
     fun read(): GmsAlarm {
-        val r = Shell.su("/system/bin/dumpsys alarm", 30_000)
+        val r = Shell.suToFile("/system/bin/dumpsys alarm", 30_000)
         if (r.out.isBlank()) return GmsAlarm()
         return parse(r.out)
     }
